@@ -36,3 +36,13 @@ absolute path on my machine.
 
 `// TODO:` is fine for a deliberate known gap, and must say *what would resolve
 it*. A TODO that only names the problem is a comment restating the code.
+
+## Layout
+
+**Space the steps out.** Separate a function's logical steps with blank lines:
+guard clauses, the work, the result. Four or five statements in a row with no
+break is a block asking to be split.
+
+**Keep lines under 80 columns, strings included.** Lint skips long string &
+template literals, so break long copy across lines yourself with `+`. Don't
+build a makeshift i18n layer of plural or sentence helpers to do it.
