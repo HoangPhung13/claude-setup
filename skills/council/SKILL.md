@@ -1,7 +1,7 @@
 ---
 name: council
 description: Deliberate on a decision without building anything. Two adversarial scientists, one synthesis, no execution phase. Use when you want the thinking, not the code.
-disable-model-invocation: true
+when_to_use: 'When I type /council, or when I answered yes to your proposal to run one. Never invoke it on your own judgment. Propose first with AskUserQuestion, naming the decision & why it is expensive to reverse, then invoke only on my yes. A yes covers that one decision, not the session.'
 argument-hint: "[the decision to think through]"
 ---
 

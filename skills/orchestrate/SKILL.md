@@ -94,9 +94,11 @@ supersedes here — that constraint was scoped to its own turn. Go to phase 3 an
 write the plan from the recommendation.
 
 **B — no council, and the decision is expensive to reverse.** Schema, public API,
-auth, data model, dependency choice, migration strategy. Stop and tell me to run
-`/council <the decision>` first, naming the specific thing that needs deciding.
-One line, no plan attached. I'd rather spend a command than unwind a migration.
+auth, data model, dependency choice, migration strategy. Stop and ask whether to
+run `/council <the decision>` first, naming the specific thing that needs
+deciding. One question, no plan attached. On yes, invoke `/council` yourself,
+then come back here under branch A. I'd rather spend a council than unwind a
+migration.
 
 **C — no council, and the approach is already settled.** Decided in conversation,
 or obvious, or mechanical. Proceed. Say which, so I can disagree if I think
@@ -171,7 +173,7 @@ to reverse* → **Run /council first** · **Proceed anyway** · **Let me reframe
 If plan mode is unavailable, fall back to a single `AskUserQuestion` —
 **Approve** · **Adjust scope** · **Rethink** · **Plan only** — and say you're
 falling back. **Approve** → phase 4. **Adjust scope** → revise and re-gate.
-**Rethink** → stop, name the decision, tell me to run `/council`. **Plan only**
+**Rethink** → stop, name the decision, ask whether to run `/council`. **Plan only**
 → write the ledger and stop.
 
 **One structural constraint.** `AskUserQuestion`, `EnterPlanMode`, and
@@ -294,9 +296,27 @@ Brief it with:
 - the constraints (local only, no deletes, label anything it creates)
 
 It returns a results table, findings with repros, what it couldn't reach & why,
-and the rows it created. Fix nothing on its say-so. Its findings go into the
+and the rows it created, all in its final message. Never ask it to write a
+report file. Its only writes are evidence, and Bash makes any wider permission
+a licence to write code. Fix nothing on its say-so. Its findings go into the
 handback as accept, defer or decline, & I choose. Skip it only when the commit
 has nothing a user or editor could drive. Say so in **Verified**.
+
+Send me its screenshots with the handback. A folder path is not a handback.
+
+**One browser per session.** The session's Firefox MCP server drives one
+Firefox, & every commissioner & photographer in the session shares it, logins
+included.
+
+- Run one browser agent at a time. Two in parallel fight over the same tab.
+- Resume the agent that already holds a sign-in rather than spawning another.
+- An agent that hits a sign-in page hands back blocked. Ask me to sign in once,
+  in that same Firefox, then resume the same agent.
+- Logins survive an MCP restart (session resume, hand-off) only when the server
+  runs with `--profile-path` (`firefox-devtools` in `~/.claude.json`). Without
+  it every restart starts a fresh profile. If it's missing, say so once.
+- Restart the dev API before the agent drives anything server-side. A file
+  watcher can miss edits & serve stale routes.
 
 **5 — Hand back, and stop.** Give me, in this order:
 

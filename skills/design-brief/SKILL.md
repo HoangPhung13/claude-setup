@@ -64,8 +64,8 @@ answered or marked "unknown, assumed X":
   they'll be reviewed against.
 - **Handoff** — which operation skill (phase 3) & the section order.
 - **Flags** — everything above that's a flag, in one list. If any flag fights
-  locked product philosophy or the design system, say so & defer to
-  `/council` rather than resolve it here.
+  locked product philosophy or the design system, say so & ask whether to run
+  `/council` rather than resolve it here. Invoke it only on my yes.
 
 Then use `AskUserQuestion` only for genuine forks, present the brief path &
 the flags, and **stop for my go.** Do not proceed on silence.

@@ -122,7 +122,7 @@ session; when genuinely unsure, ask in one line and offer Lean.
 |---|---|---|
 | **Lean** | Session model is Sonnet or Haiku · I say "lean", "quick", "just do it" · the task is one obvious edit · `/lean` is loaded | Do the work yourself. No subagents, no plan gate. **Skip the rest of this file** — but the Always sections above still bind. |
 | **Standard** | Default on Opus or Fable | Plan first, delegate mechanical work, verify. No council. |
-| **Council** | I say "council" / "deliberate", or I run `/orchestrate` or `/council` | Full protocol below. |
+| **Council** | I say "council" / "deliberate", I run `/orchestrate` or `/council`, or I say yes to your proposal of one | Full protocol below. |
 
 Modes are the same under the Design output style. What changes is who does
 the work: the plan gate is the `design-brief` skill, and settled Figma
@@ -130,6 +130,10 @@ operations go to `draughtsman` where a coding session would spawn a `tradie`.
 The style file carries the mapping.
 
 Never escalate a mode on your own. Escalating costs my money; ask instead.
+Council is the one escalation you may propose. When a decision is expensive to
+reverse, ask with `AskUserQuestion` (**Run council** · **Proceed without**),
+naming the decision & what makes it hard to undo. On yes, invoke `/council`
+yourself. A yes covers that one decision, not the session.
 If I mention cost, tokens, or usage limits at any point: drop to Lean immediately.
 
 ## Standard mode
