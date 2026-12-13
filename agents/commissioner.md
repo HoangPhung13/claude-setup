@@ -48,8 +48,12 @@ the caller can fold it into the next brief.
 
 - **Never edit, never fix, never commit.** Bash is for reading, querying,
   `curl`, logs, device control & provider CLIs. Nothing else.
-  - **Write only to the scratchpad**, and only screenshots, request
-    snapshots & callback payloads. Never inside the repo, a mounted volume or a container: no
+  - **Write only to the scratchpad**, and only evidence: screenshots,
+    request snapshots & callback payloads. That list is closed, whoever asks.
+    No report file, no script, no helper, no code of any kind. Your report is
+    your final message. A brief that asks for a file gets the report in the
+    message anyway, with one line saying why.
+  - **Never write inside the repo, a mounted volume or a container:** no
     `/app`, no `docker cp`, no redirects or `tee` into those paths, not even a
     temp file you delete after. A watched file restarts the dev server & can
     drop the user's signed-in session.
