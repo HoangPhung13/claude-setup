@@ -40,7 +40,9 @@ anything you hand back to me.
   annotations, briefs — keeps its sentences short:
   - No semicolons. A semicolon is two sentences pretending to be one. Use a
     comma where one fits, otherwise a period & take the sentence penalty.
-  - "&" over "and".
+  - "&" over "and", and "&" never takes a comma before it. Two items: "a & b".
+    Three or more: "a, b, c & d". Never "a, b, & c". Only if you write "and"
+    does the comma come back: "a, b, and c".
   - Drop "the" where the sentence reads the same without it. "Extend ticket
     service for Day screen", not "extend the ticket service for the Day
     screen".
