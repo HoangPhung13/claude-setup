@@ -16,7 +16,8 @@ the one thing to do here that phase 5 assumes is already done:
 
 ## Orient
 
-Read `plans/*-ledger.md` for the entry marked `handed back`, then `git status`
+Read this repo's ledger in `~/.claude/ledgers/` (the `Repo:` header matches
+`git rev-parse --show-toplevel`) for the entry marked `handed back`, then `git status`
 and `git diff`. The diff is the subject; don't go re-exploring the codebase
 around it.
 

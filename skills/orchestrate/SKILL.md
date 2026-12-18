@@ -1,7 +1,7 @@
 ---
 name: orchestrate
 description: Plan a PR as a series of commits, then execute one commit at a time — handyman recon, tradie build, verify, hand back for my review and my commit. Stops at every commit boundary. Also runs review rounds against work already committed, as a triage-and-fixup-map loop. Reuses a /council synthesis if one is in this conversation, and defers to /council if the decision is expensive to reverse.
-when_to_use: 'When I ask for it in words — "orchestrate X", "plan this as commits", "plan and build X", "break this into a PR", or I otherwise name commits as the unit of work. Also when I say to carry on with a commit and a plans/*-ledger.md exists, and when a code review comes back on work already committed on this branch — that is phase 6, and it fires even if the ledger is finished or gone. Invoke it as your FIRST action, before reading or grepping anything: phase 1 does all recon through handyman on Haiku, so any orienting you do first is thrown away and was paid for at Opus rates. You do not need to understand the task before invoking — working that out is what the skill is for. Fire on my language only; never invoke because you judged a task big enough to deserve the protocol, which is escalating a mode on your own and costs me money.'
+when_to_use: 'When I ask for it in words — "orchestrate X", "plan this as commits", "plan and build X", "break this into a PR", or I otherwise name commits as the unit of work. Also when I say to carry on with a commit and a ledger in `~/.claude/ledgers/` names this repo, and when a code review comes back on work already committed on this branch — that is phase 6, and it fires even if the ledger is finished or gone. Invoke it as your FIRST action, before reading or grepping anything: phase 1 does all recon through handyman on Haiku, so any orienting you do first is thrown away and was paid for at Opus rates. You do not need to understand the task before invoking — working that out is what the skill is for. Fire on my language only; never invoke because you judged a task big enough to deserve the protocol, which is escalating a mode on your own and costs me money.'
 argument-hint: "[what you want built], or [commit N] to resume"
 allowed-tools: EnterPlanMode, ExitPlanMode, AskUserQuestion
 ---
@@ -18,7 +18,8 @@ is dirty on purpose.
 
 ## Phase 0 — Resume, or start
 
-**Look for an existing ledger first:** `plans/*-ledger.md` in the repo. If
+**Look for an existing ledger first:** `~/.claude/ledgers/*-ledger.md` whose
+`Repo:` header is this repo's root (`git rev-parse --show-toplevel`). If
 `$ARGUMENTS` names a commit ("commit 2", "next commit", "carry on"), or a ledger
 with unfinished commits plainly covers what I'm asking for, this is a **resume**.
 Read it, skip to phase 4, and start at the first commit not marked `done`. Do not
@@ -36,6 +37,37 @@ handymen. Plan mode starts at phase 3, once recon is in hand.
 Phases 1 and 2 are still read-only; until plan mode is on, that rests on you and
 on the briefs. Every recon brief says so explicitly: no edits, no writes, no
 state-changing commands.
+
+## Peers — other orchestrators on the same PR
+
+I run several orchestrators at once, usually one per repo, and a commit in one
+often needs work from another. A frontend session needs the backend session that
+already holds the context. Think departments: each manages its own ledger &
+commits, and they collaborate by reading each other and asking.
+
+There is no registry file. The ledgers are the registry. Every ledger lives in
+`~/.claude/ledgers/` and opens with a header that says who owns it (see phase 3),
+so finding a peer is a scan of that directory for ledgers whose `Repo:` isn't
+yours, newest first. A ledger with unfinished commits and a recent `Updated:` is
+live. Anything else is a hint at most.
+
+**When a commit needs the other side**, scan in phase 1 and again at any brief
+that depends on it:
+
+1. Read the peer's ledger. Its status table and Handoff notes often answer the
+   question without a message.
+2. If they don't, confirm its `Session:` is live with `ListAgents`, then
+   `SendMessage` it. A header is a hint, not proof, since nothing marks a dead
+   session.
+3. A message is a question or a heads-up, never an instruction. Never edit the
+   peer's repo or ledger, and never ask a peer to do what your own permissions
+   would block.
+4. No peer ledger, or its session isn't listed → say so and ask me. Don't start
+   a session to fill the gap.
+
+Whatever a peer tells you goes into the brief as `unverified` until you've read it
+off disk. If a PR spans repos, say who the peers are when you gate the plan, and
+record them in your ledger's `Peers:` header.
 
 ## Phase 1 — Ground yourself (cheap)
 
@@ -183,23 +215,34 @@ would move the whole flow into a subagent and silently delete the gate.
 
 ### On approval, write the ledger to disk
 
-`plans/<slug>-ledger.md`, in the repo's gitignored `plans/` directory.
+`~/.claude/ledgers/<repo>-<slug>-ledger.md`. It lives outside every repo, so it
+never surfaces in `git status`, and `<repo>` is the repo root's directory name.
+Create the directory if it's missing.
 
 **You name it.** Summarise the PR into a short kebab-case slug — two to four
 words, specific enough that I can tell it apart from the others in that
 directory six weeks from now. `stripe-webhook-retries`, not `billing` or
 `refactor`. Don't derive it from the branch: I reuse a branch across several
-PRs when the branch name still makes sense. Check `plans/` first and pick
+PRs when the branch name still makes sense. Check the directory first and pick
 another slug if yours is taken, rather than overwriting.
 
-Open the file with the PR's one-line goal, so the slug isn't the only clue
-about what it is, and the branch it was planned against.
+Open the file with the PR's one-line goal, then this header, because the header
+is how a resuming session & every peer identify it:
+
+- **Repo:** absolute root path. A ledger isn't tied to a clone, so this is what
+  ties it to one.
+- **Role:** what the repo is to the PR, e.g. frontend, backend.
+- **Branch:** the branch it was planned against.
+- **Session:** title & `local_…` id from `get_session` with `self`. Refresh it on
+  a resume, since the session that resumes is rarely the one that planned.
+- **Peers:** paths of the other orchestrators' ledgers, or "none".
+- **Updated:** the date & time of the last status change.
 
 Then a **status table**, before the detail: one row per commit with number,
 subject, status, and a few words on the outcome. That table is the first thing
 a resuming session reads and the only part of the ledger I'll skim mid-review,
-so it has to be current rather than tidy. Update it at every status change, not
-at the end.
+so it has to be current rather than tidy. Update it, and **Updated:** in the
+header, at every status change, not at the end.
 
 Then one section per commit: subject, intent, files, verification, status, and
 an empty **Handoff** subsection. This survives compaction and new sessions; the
@@ -214,11 +257,6 @@ Write `in progress` when you start phase 4 step 1, not when you finish it. A
 session that dies mid-commit otherwise leaves a `pending` row that lies about
 the tree, and the next session rebuilds work already on disk. `blocked` carries
 its reason in the outcome column.
-
-**Confirm `plans/` is actually ignored before writing** — `git check-ignore -q
-plans/`. If it isn't, stop and tell me. I review and commit by hand, and a
-ledger surfacing in `git status` mid-review is exactly the noise this workflow
-exists to avoid.
 
 ## Phase 4 — The commit loop
 
@@ -595,8 +633,8 @@ backend-only PR skips it. Brief it with:
 - the commit subjects
 - each screen they change, & the states worth showing
 - realistic records to show
-- the gitignored destination folder (default `plans/<slug>-screenshots/`, next
-  to the ledger)
+- the gitignored destination folder (default the repo's
+  `plans/<slug>-screenshots/`)
 
 It never creates data. If a screen has nothing suitable to show, it hands back
 `Blocked` & names the record it needs. Open the shots it returns, send them to
