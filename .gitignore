@@ -18,6 +18,7 @@ settings.json
 # Runtime state
 daemon/
 jobs/
+ledgers/
 state/
 skills/synced/
 
@@ -57,3 +58,5 @@ sessions/
 
 # macOS
 .DS_Store
+
+rm-guard
